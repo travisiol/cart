@@ -1,6 +1,6 @@
 import "server-only";
 import { ComputeBudgetProgram, PublicKey, TransactionMessage, VersionedTransaction, type Keypair } from "@solana/web3.js";
-import { OnlinePumpSdk, PUMP_SDK, feeSharingConfigPda } from "@pump-fun/pump-sdk";
+import { OnlinePumpSdk, PUMP_SDK, feeSharingConfigPda } from "./pumpsdk";
 import { conn } from "./config";
 import { land } from "./chain";
 

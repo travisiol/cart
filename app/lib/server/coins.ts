@@ -1,6 +1,6 @@
 import "server-only";
 import { PublicKey } from "@solana/web3.js";
-import { bondingCurvePda, PUMP_PROGRAM_ID } from "@pump-fun/pump-sdk";
+import { bondingCurvePda, PUMP_PROGRAM_ID } from "./pumpsdk";
 import { CART_MINT, CART_PLATFORM_BPS, conn, PLATFORM_BPS } from "./config";
 import { get, mget, push, range, set } from "./store";
 import { feeKeypair } from "./wallets";
