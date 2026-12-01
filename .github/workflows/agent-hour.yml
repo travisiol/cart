@@ -1,0 +1,21 @@
+# Le robot de Cart, chaque heure : appelle /api/cron/hour avec le secret CRON_SECRET (secret du dépôt GitHub).
+# (Le plan Hobby de Vercel ne permet qu'une tâche planifiée par jour.)
+name: Agent hourly run
+on:
+  schedule:
+    - cron: "2 * * * *"
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Call the agent
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE: https://cart-kappa-pied.vercel.app
+        run: |
+          code=$(curl -s -o out.json -w "%{http_code}" -m 300 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/hour")
+          head -c 3000 out.json; echo
+          echo "HTTP $code"
+          test "$code" = "200"
