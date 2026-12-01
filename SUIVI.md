@@ -133,6 +133,7 @@ H, reste pour atteindre 9 et dépend des images :
 - 2026-12-01 — E — « fais le » (secret CRON_SECRET dans GitHub) : secret posé par l'API GitHub (chiffré, jamais affiché ; jeton lu dans le gestionnaire d'identifiants de git), tâche horaire lancée une fois à la main → succès (https://github.com/travisiol/cart/actions/runs/46628403029). Le robot tourne désormais chaque heure à :02, en mode test.
 - 2026-12-01 — E — Règle de méthode pour les prochains sites : « la session claude dois buuild le site sans mettre la tech derriere comme ça au debut on regle le design et ensuite on fais la tech derriere le projet » → retours/2026-12-01_2000_atelier_design-avant-la-tech.md.
 - 2026-12-01 — H — Contrôle à 1 920 px (retour Blind Stock relayé par le chef : aucune image détourée coupée, à aucune largeur) : rien de coupé, l'allée couvre toute la largeur. Le chariot du hero touchait la fin de « SHOPS » sur grand écran : décalé à droite au-delà de 1 600 px, en ligne.
+- 2026-12-01 — E — « s'il est fini c'est fini » : Cart est fini, les retours relayés d'autres projets ne le modifient plus (/orders et /coins restent tels quels). Voir retours/2026-12-01_2030_atelier_projet-fini-on-ny-touche-plus.md.
 
 ## Posts X (rempli par le skill bilan-predictions, stats à +24 h)
 | Date | Post (début) | Visuel | Vues | Likes | Reposts | Réponses | Leçon |
