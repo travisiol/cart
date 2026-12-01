@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Cart works — Docs</title>
+<meta name="description" content="How the Cart agent works, where every dollar goes, who holds the money, and how to verify every order yourself.">
+<link rel="icon" href="/img/favicon.png">
+<meta name="theme-color" content="#020402">
+<meta property="og:title" content="How Cart works">
+<meta property="og:description" content="Where every dollar goes, who holds the money, and how to verify every order yourself.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=1">
+<link rel="stylesheet" href="/css/pages.css?v=12">
+<link rel="stylesheet" href="/css/docs.css?v=4">
+</head>
+<body>
+<header class="nav solid">
+  <a class="brand" href="/"><img src="/img/logo-64.png" alt="">CART</a>
+  <nav aria-label="Sections"><a href="/#run">The run</a><a href="/coins">Coins</a><a href="/orders">Receipts</a><a href="/docs" aria-current="page">Docs</a></nav>
+  <a class="btn sm" href="/list">List your coin</a>
+</header>
+
+<main class="page docs">
+  <div class="wrap">
+    <div class="dhead">
+      <div>
+        <h1>HOW CART <span class="w">WORKS.</span></h1>
+        <p class="intro" data-r>Everything the agent does, where every dollar goes, who holds the money, and how to check all of it yourself. If something here is unclear, it's our job to fix it.</p>
+      </div>
+      <img src="/img/cart-paid.webp" alt="" width="409" height="462" data-r>
+    </div>
+    <div class="agentbar hud on" id="agentbar" aria-live="polite" data-r><span class="dot"></span><span class="astate">Reading the agent's status…</span></div>
+
+    <div class="dgrid">
+      <nav class="toc" aria-label="On this page">
+        <a href="#short">The short version</a>
+        <a href="#hour">One hour of the agent</a>
+        <a href="#money">Where every dollar goes</a>
+        <a href="#custody">Who holds the money</a>
+        <a href="#vote">The vote</a>
+        <a href="#listing">Listing a coin</a>
+        <a href="#missions">Missions and deliveries</a>
+        <a href="#verify">Verify it yourself</a>
+        <a href="#risks">What can go wrong</a>
+        <a href="#tech">The tech</a>
+        <a href="#data">Open data</a>
+      </nav>
+
+      <article class="doc">
+        <section id="short" data-r>
+          <h2>THE SHORT <span class="w">VERSION.</span></h2>
+          <ul class="facts">
+            <li><b>Cart is an agent that spends pump.fun creator fees on real things.</b> A coin routes part of its creator fees to its own Cart fee wallet. Every hour, the agent counts what landed and buys a real item for the coin's mission.</li>
+            <li><b>Holders choose what it buys.</b> Every hour the agent proposes three items. Holders vote by signing a message with their wallet. No transaction, no gas.</li>
+            <li><b>It pays on-chain.</b> The fees are swapped to USDC on Solana and the order is paid through SP3ND, which buys on Amazon.</li>
+            <li><b>Everything is public.</b> The fee wallet, the swap, the payment, the order number and the parcel's status. Nothing in the feed is simulated.</li>
+            <li><b>Cart keeps 1%.</b> The other 99% go to orders: the item, its shipping and its tax.</li>
+          </ul>
+        </section>
+
+        <section id="hour" data-r>
+          <h2>ONE HOUR OF <span class="w">THE AGENT.</span></h2>
+          <p>The agent runs once an hour, a couple of minutes past the hour. For each listed coin, in order:</p>
+          <div class="hourgrid">
+          <ol class="flow" id="hourflow">
+            <li data-f="money"><b>Collect.</b> pump.fun holds creator fees until someone triggers their distribution. Anyone can; the agent does it for each coin, and the coin's share lands in its fee wallet. It skips it when less than 0.005 SOL is waiting, so network fees never eat the harvest.</li>
+            <li data-f="money"><b>Count.</b> It reads the SOL balance of the coin's fee wallet. It always leaves 0.02 SOL there to pay Solana transaction fees.</li>
+            <li data-f="target"><b>Pick.</b> It reads the result of the vote that just closed. The item with the most weight wins. If nobody voted, the agent takes the first item it can order, and the order says "picked by the agent".</li>
+            <li data-f="neutral"><b>Wait, if needed.</b> If the fees don't cover the item yet (its price plus a margin for shipping and tax), it does nothing and saves. The coin page says how far it is.</li>
+            <li data-f="paid"><b>Take 1%.</b> It sends 1% of the fees to Cart. One transaction, visible on Solscan.</li>
+            <li data-f="paid"><b>Swap.</b> It swaps the rest from SOL to USDC with Jupiter, inside the same fee wallet.</li>
+            <li data-f="target"><b>Order.</b> It asks SP3ND for a cart with that exact Amazon item and the mission's delivery address, then creates the order.</li>
+            <li data-f="paid"><b>Pay.</b> When SP3ND says the order is ready for payment, the agent sends the exact USDC amount SP3ND asks for, with the memo <code>SP3ND Order: &lt;number&gt;</code>. Never more, never twice.</li>
+            <li data-f="move"><b>Track.</b> Every hour after that, it reads the order's status at SP3ND: paid, ordered, shipped, delivered. The feed updates on its own.</li>
+          </ol>
+          <div class="hourcart" aria-hidden="true"><div class="face" id="hface"><img class="on" src="/img/cart-neutral.webp" alt="" data-f="neutral"><img src="/img/cart-money.webp" alt="" data-f="money"><img src="/img/cart-target.webp" alt="" data-f="target"><img src="/img/cart-paid.webp" alt="" data-f="paid"><img src="/img/cart-move.webp" alt="" data-f="move"></div></div>
+          </div>
+        </section>
+
+        <section id="money" data-r>
+          <h2>WHERE EVERY <span class="w">DOLLAR GOES.</span></h2>
+          <div class="split3">
+            <div class="hud"><b><span data-count="99">99</span>%</b><span>The item, its shipping and its tax. The price is set by SP3ND at checkout, not by us.</span></div>
+            <div class="hud"><b><span data-count="1">1</span>%</b><span>Cart. It pays for swaps, servers and the people who run it.</span></div>
+            <div class="hud"><b>0.02</b><span>SOL left in each fee wallet to pay Solana transaction fees. It stays there.</span></div>
+          </div>
+          <p>Cart's own coin, $CART, works the same way with one difference: 70% of its creator fees go to its mission (toys for Christmas) and 30% go to the project.</p>
+          <p>Two small costs are not ours to set: the Jupiter swap (market price, at most 1% slippage) and SP3ND's own price for the order, which already includes its fees. Both are visible on-chain and on the receipt.</p>
+        </section>
+
+        <section id="custody" data-r>
+          <h2>WHO HOLDS <span class="w">THE MONEY.</span></h2>
+          <p><b>Each coin gets its own fee wallet.</b> It is created by Cart's server when the coin is listed. Its key is never stored or shown: every fee wallet is derived from one server secret, and the server rebuilds a key only when it has to sign.</p>
+          <p><b>Yes, that means Cart controls these wallets.</b> It has to: someone must sign the swap and the payment every hour. What you can check, for every coin: money only leaves a fee wallet in three ways.</p>
+          <ul class="facts small">
+            <li>The 1% to Cart.</li>
+            <li>A Jupiter swap from SOL to USDC, back into the same wallet.</li>
+            <li>A USDC payment to SP3ND, with an order memo you can match to the order.</li>
+          </ul>
+          <p>Any other transfer out of a fee wallet would show up on Solscan, for everyone. <b>Holders never send us anything:</b> voting is a signed message, not a transaction.</p>
+          <p>A separate operator wallet pays the network fees of the hourly collection, and opens each new fee wallet with 0.002 SOL, the minimum Solana needs for a wallet to receive.</p>
+        </section>
+
+        <section id="vote" data-r>
+          <h2>THE <span class="w">VOTE.</span></h2>
+          <ul class="facts small">
+            <li>A round lasts one hour (UTC). The three items are drawn from the mission's catalog and are the same for everyone.</li>
+            <li>To vote, you sign this message with your wallet. Signing a message cannot move funds.</li>
+          </ul>
+          <pre class="code">Cart vote
+coin: &lt;the coin's address&gt;
+round: 2026120114
+item: bear</pre>
+          <ul class="facts small">
+            <li>Your vote weighs what you hold of that coin when you vote. A wallet that holds none can't vote.</li>
+            <li>One vote per wallet per round. You can change it until the hour ends; the last one counts.</li>
+            <li>When the round closes, the next order buys the winner.</li>
+          </ul>
+        </section>
+
+        <section id="listing" data-r>
+          <h2>LISTING <span class="w">A COIN.</span></h2>
+          <ul class="facts small">
+            <li>Any pump.fun coin can be listed in a minute on the <a href="/list">List page</a>: paste the CA, pick a mission, get the fee wallet.</li>
+            <li>Listing alone moves nothing. Fees only flow once the dev adds the fee wallet to the coin's creator fee sharing on pump.fun, with the share they choose.</li>
+            <li><b>pump.fun lets a dev change that split once.</b> After that change it's locked: nobody can change it again, not the dev, not us. The coin page reads the split from the chain and shows Cart's share and whether it's locked.</li>
+            <li>A dev whose split is already locked can still send SOL to the fee wallet by hand. The agent spends it the same way.</li>
+            <li>Anyone can list a pump.fun coin, but nothing happens until its dev routes fees to Cart. Until then the coin page says "unclaimed", and its mission follows the latest pick. Once fees arrive, the mission is fixed.</li>
+          </ul>
+        </section>
+
+        <section id="missions" data-r>
+          <h2>MISSIONS AND <span class="w">DELIVERIES.</span></h2>
+          <ul class="facts small">
+            <li>A mission is meant for a real place that accepts parcels: a toy drive, a food bank, a school library, an animal shelter. Never random people, never companies that didn't ask for it. Each recipient is checked before anything ships to it. The toys go to a children's hospital in Columbus, Ohio, which takes donations delivered by Amazon.</li>
+            <li>The delivery address is never shown on the site, to protect the people who receive the parcels. The organisation is named on the mission once it confirms it is happy to be named. Cart isn't affiliated with it.</li>
+            <li>An Amazon parcel usually takes one to five days. The order, the payment and the order number are public from the first minute.</li>
+            <li>The first mission is toys for the kids of that hospital, until December 24.</li>
+          </ul>
+        </section>
+
+        <section id="verify" data-r>
+          <h2>VERIFY IT <span class="w">YOURSELF.</span></h2>
+          <p>You don't need to trust the feed. For any coin:</p>
+          <ol class="flow">
+            <li><b>Copy.</b> Open the coin's page on Cart and copy its fee wallet.</li>
+            <li><b>Open.</b> Open that wallet on Solscan. You'll see the creator fees coming in, the 1% going out, the swaps to USDC and the payments.</li>
+            <li><b>Match.</b> Open a payment. Its memo reads <code>SP3ND Order: &lt;number&gt;</code>, the same number as the order in the feed.</li>
+            <li><b>Compare.</b> Compare the amount with the order in the feed. They match.</li>
+          </ol>
+        </section>
+
+        <section id="risks" data-r>
+          <h2>WHAT CAN <span class="w">GO WRONG.</span></h2>
+          <ul class="facts small">
+            <li><b>A quote can take time.</b> Some orders need a manual check at SP3ND ("quote pending"). The agent waits and pays only when the order is ready. It shows in the feed.</li>
+            <li><b>Small coins save first.</b> If a coin's fees don't cover an item yet, nothing is bought that hour. The fees stay in its wallet.</li>
+            <li><b>Prices move.</b> If an item's price changes, SP3ND's quote is what gets paid, never an older number.</li>
+            <li><b>Orders can be cancelled.</b> If SP3ND or Amazon cancels one, it shows as cancelled in the feed. We don't hide failures.</li>
+            <li><b>A community takeover can reset a split.</b> If a coin's community takes it over through pump.fun, pump.fun can reset its fee sharing. The coin page would show Cart's share at 0.</li>
+            <li><b>Memecoins are risky.</b> Cart doesn't make any coin worth more. It spends fees, it doesn't promise anything about prices.</li>
+          </ul>
+        </section>
+
+        <section id="tech" data-r>
+          <h2>THE <span class="w">TECH.</span></h2>
+          <div class="stack">
+            <div><b>Solana</b><span>Fee wallets, swaps, payments. All on-chain.</span></div>
+            <div><b>pump.fun</b><span>Creator fee sharing routes a coin's fees to its fee wallet. The agent triggers the distribution with pump.fun's official SDK.</span></div>
+            <div><b>Jupiter</b><span>Swaps SOL to USDC at market price.</span></div>
+            <div><b>SP3ND</b><span>Pays Amazon orders in USDC on Solana, through its partner API.</span></div>
+            <div><b>The agent</b><span>Runs every hour. One run at a time, one order per coin per hour, never two payments for one order.</span></div>
+            <div><b>Your wallet</b><span>Phantom, Solflare, Backpack. Only to sign a vote. Nothing else is ever asked.</span></div>
+          </div>
+        </section>
+
+        <section id="data" data-r>
+          <h2>OPEN <span class="w">DATA.</span></h2>
+          <p>Everything the site shows comes from these public endpoints. Use them, build on them, check us with them.</p>
+          <div class="api">
+            <a href="/api/status"><code>GET /api/status</code><span>The agent's mode, last run and next run.</span></a>
+            <a href="/api/stats"><code>GET /api/stats</code><span>Coins listed, orders paid, parcels on the way, delivered.</span></a>
+            <a href="/api/feed"><code>GET /api/feed</code><span>The latest real orders, with their payment transactions.</span></a>
+            <a href="/api/orders"><code>GET /api/orders</code><span>The whole register. Filter with ?coin= and ?status=, or get it all with ?format=csv.</span></a>
+            <a href="/api/coins"><code>GET /api/coins</code><span>Every coin whose fees reach Cart, with what it bought.</span></a>
+            <a href="/api/missions"><code>GET /api/missions</code><span>The missions and their catalogs.</span></a>
+            <span class="row2"><code>GET /api/coin/&lt;address&gt;</code><span>A coin: fee wallet, this hour's vote, its orders.</span></span>
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" style="font-size:20px"><img src="/img/logo-64.png" alt="" style="width:26px;height:26px">CART</a>
+    <span><a href="/coins">Coins</a> · <a href="/orders">Receipts</a> · Not affiliated with Amazon, SP3ND or pump.fun. Memecoins are risky. Nothing here is financial advice.</span>
+  </div>
+</footer>
+<script src="/js/reveal.js?v=2"></script>
+<script src="/js/status.js?v=3" defer></script>
+<script src="/js/docs.js?v=3" defer></script>
+</body>
+</html>

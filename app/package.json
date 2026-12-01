@@ -1,0 +1,33 @@
+{
+  "name": "cart-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "page": "node scripts/build-page.mjs",
+    "dev": "node scripts/build-page.mjs && next dev -p 3405",
+    "build": "node scripts/build-page.mjs && next build",
+    "start": "next start -p 3405",
+    "typecheck": "tsc --noEmit",
+    "secrets:new": "node scripts/new-secrets.mjs",
+    "sp3nd:check": "node scripts/check-sp3nd.mjs",
+    "sp3nd:register": "node scripts/register-sp3nd.mjs",
+    "preflight": "node scripts/preflight.mjs"
+  },
+  "dependencies": {
+    "@pump-fun/pump-sdk": "^4.3.1",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

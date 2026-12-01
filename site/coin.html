@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin — Cart</title>
+<meta name="description" content="What this coin's creator fees bought: every order, receipt and parcel. Holders vote on the next one.">
+<link rel="icon" href="/img/favicon.png">
+<meta name="theme-color" content="#020402">
+<meta property="og:title" content="Cart — what this coin's fees bought">
+<meta property="og:description" content="Every order, receipt and parcel, live. Holders vote on the next one.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=1">
+<link rel="stylesheet" href="/css/pages.css?v=12">
+</head>
+<body>
+<header class="nav solid">
+  <a class="brand" href="/"><img src="/img/logo-64.png" alt="">CART</a>
+  <nav aria-label="Sections"><a href="/#run">The run</a><a href="/coins">Coins</a><a href="/orders">Receipts</a><a href="/docs">Docs</a></nav>
+  <a class="btn sm" href="/list">List your coin</a>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <div class="agentbar hud on" id="agentbar" aria-live="polite" data-r style="margin:0 0 40px"><span class="dot"></span><span class="astate">Reading the agent's status…</span></div>
+    <div id="app"><p class="intro" id="loading">Loading…</p></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" style="font-size:20px"><img src="/img/logo-64.png" alt="" style="width:26px;height:26px">CART</a>
+    <span><a href="/coins">Coins</a> · <a href="/orders">Receipts</a> · <a href="/docs">How Cart works</a> · Not affiliated with Amazon, SP3ND or pump.fun. Memecoins are risky. Nothing here is financial advice.</span>
+  </div>
+</footer>
+<script src="/js/reveal.js?v=2"></script>
+<script src="/js/status.js?v=3" defer></script>
+<script type="module" src="/js/coin.js?v=8"></script>
+</body>
+</html>

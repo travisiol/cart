@@ -1,0 +1,11 @@
+# secrets et réglages locaux
+.env*.local
+.vercel
+# dépendances, builds et données locales
+node_modules
+.next
+*.tsbuildinfo
+app/.data
+# visuels des posts X (pas utiles au site)
+x/
+.DS_Store

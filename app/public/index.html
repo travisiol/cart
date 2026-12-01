@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cart — an agent that shops for real</title>
+<meta name="description" content="Cart turns pump.fun creator fees into real things from Amazon, every hour. Every order, receipt and parcel, live.">
+<link rel="icon" href="img/favicon.png">
+<meta name="theme-color" content="#020402">
+<meta property="og:title" content="Cart — an agent that shops for real">
+<meta property="og:description" content="Creator fees in. Real things out. Every order, receipt and parcel, live.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.className+=' js';setTimeout(function(){if(!window.__cart)document.documentElement.classList.remove('js')},3500)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020402; --ink:#EEF3E6; --mute:#8B9487; --lime:#C6F432; --lime2:rgba(198,244,50,.55); --lime3:rgba(198,244,50,.16);
+  --line:rgba(238,243,230,.12);
+  --eo:cubic-bezier(.23,1,.32,1);
+  --display:'Anton',Impact,sans-serif; --sans:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --h2:clamp(48px,7vw,112px); --rt:clamp(56px,6.4vw,104px);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{width:min(1280px,calc(100% - 48px));margin:0 auto}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;margin:0;letter-spacing:.005em;line-height:.9}
+h2{font-size:var(--h2);color:var(--lime)}
+h2 .ln{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+h2 .ln>span{display:inline-block}
+.w{color:var(--ink)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.tag{display:inline-block;font:600 12px/1 var(--mono);letter-spacing:.12em;padding:8px 10px;background:var(--lime3);color:var(--lime)}
+.lead{max-width:600px;margin:28px 0 0;font-size:18px;color:rgba(238,243,230,.8)}
+
+/* états de départ (posés seulement si le JS tourne : pas de flash) */
+.js .hero h1 .l>span{transform:translateY(110%)}
+.js #ologo,.js .hero .pill,.js .hero .sub,.js .hero .cta,.js .rv{opacity:0}
+.js h2 .ln>span{transform:translateY(105%)}
+
+/* ---------- navigation ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;transition:transform .45s var(--eo),background-color .3s ease}
+.nav.solid{background:rgba(2,4,2,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav.hide{transform:translateY(-100%)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 26px/1 var(--display);letter-spacing:.02em}
+.brand img{width:34px;height:34px}
+.nav nav{display:flex;gap:2px}
+.nav nav a{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:15px 12px;color:var(--mute);transition:color .2s ease}
+@media (hover:hover){.nav nav a:hover{color:var(--ink)}}
+/* boutons : plein citron à coins coupés + flèche dans un carré noir ; fantôme = coins de visée du logo */
+.btn{--cut:10px;position:relative;display:inline-flex;align-items:center;gap:16px;min-height:52px;padding:6px 6px 6px 22px;font:600 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--bg);background:var(--lime);border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));transition:transform .16s var(--eo),background-color .2s ease}
+.btn{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C6F432' stroke-width='2'%3E%3Cpath d='M2 8h11M8.5 3l5 5-5 5'/%3E%3C/svg%3E")}
+.hero .cta .btn{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C6F432' stroke-width='2'%3E%3Cpath d='M8 2v11M3 8.5l5 5 5-5'/%3E%3C/svg%3E")}
+.btn::after{content:"";flex:none;width:40px;height:40px;background:var(--bg) var(--arrow) center/16px no-repeat;transition:background-position .25s var(--eo)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--ink)}
+.btn.ghost{padding:6px 22px;color:var(--ink);background:
+  linear-gradient(var(--lime),var(--lime)) 0 0/12px 2px,linear-gradient(var(--lime),var(--lime)) 0 0/2px 12px,
+  linear-gradient(var(--lime),var(--lime)) 100% 0/12px 2px,linear-gradient(var(--lime),var(--lime)) 100% 0/2px 12px,
+  linear-gradient(var(--lime),var(--lime)) 0 100%/12px 2px,linear-gradient(var(--lime),var(--lime)) 0 100%/2px 12px,
+  linear-gradient(var(--lime),var(--lime)) 100% 100%/12px 2px,linear-gradient(var(--lime),var(--lime)) 100% 100%/2px 12px,
+  rgba(198,244,50,.05);background-repeat:no-repeat;clip-path:none;transition:transform .16s var(--eo),background-size .3s var(--eo),color .2s ease}
+.btn.ghost::after{display:none}
+.btn.ghost:focus-visible{outline:2px solid var(--lime);outline-offset:3px;box-shadow:none}
+.btn.sm{--cut:8px;min-height:44px;gap:12px;padding:4px 4px 4px 16px;font-size:12px}
+.btn.sm::after{width:34px;height:34px;background-size:14px}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background-color:#D4FF4A}
+  .btn:hover::after{background-position:calc(50% + 3px) center}
+  .hero .cta .btn:hover::after{background-position:center calc(50% + 3px)}
+  .btn.ghost:hover{color:var(--lime);background-color:transparent;background-size:20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px,auto}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden}
+.hero .wrap{position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:26px;font:500 15px/1 var(--sans);color:var(--ink);padding:9px 12px;box-shadow:inset 0 0 0 1px var(--line);background:rgba(2,4,2,.6)}
+.pill b{color:var(--lime);font-weight:600}
+@keyframes blink{50%{opacity:.25}}
+.hero h1{font-size:clamp(64px,11.2vw,184px);color:var(--lime)}
+.hero h1 .l{display:block;overflow:hidden;padding-bottom:.02em}
+.hero h1 .l>span{display:block}
+.ologo{display:inline-block;height:.86em;width:auto;vertical-align:baseline;margin:0 .035em}
+.hero .sub{max-width:500px;margin:30px 0 0;font-size:18px;color:rgba(238,243,230,.82)}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.cartimg{-webkit-mask:radial-gradient(ellipse 50% 50% at 54% 50%,#000 40%,transparent 96%);mask:radial-gradient(ellipse 50% 50% at 54% 50%,#000 40%,transparent 96%)}
+.cartwrap{position:absolute;right:0;top:0;bottom:0;width:min(44vw,720px);z-index:1;pointer-events:none}
+/* le décor : l'allée de l'agent, fixe derrière le hero et toute la tournée (la caméra y avance au scroll) */
+.world{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.aisle{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 46%;transform-origin:62% 46%}
+.js .aisle{opacity:0}
+/* un seul chariot : celui du hero, qui se tourne vers nous puis passe la main au chariot de la tournée */
+.hspot{position:absolute;right:2.5vw;bottom:9vh;height:58vh;aspect-ratio:1100/924;pointer-events:none}
+.hcart{position:absolute;left:0;top:0;width:1px;height:1px}
+.hin{position:absolute;inset:0}
+.js .hin{opacity:0}
+.hface{position:absolute;inset:0;transform-origin:50% 100%}
+.hface img{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);opacity:0}
+.hface img.on{opacity:1}
+.hcart.static{position:absolute;inset:0;width:auto;height:auto}
+/* le viseur de l'agent, projeté au sol sous le chariot (même taille par rapport à la hauteur du chariot dans le hero et la tournée) */
+.floor{position:absolute;left:50%;top:80%;height:35%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;opacity:0}
+.rcart .floor{opacity:1}
+.cartwrap img{position:absolute;right:0;top:50%;height:96%;width:auto;max-width:none;transform:translateY(-50%)}
+.cue{position:absolute;left:50%;bottom:24px;z-index:2;transform:translateX(-50%)}
+.cue>div{font:600 12px/1 var(--mono);letter-spacing:.16em;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:10px;animation:cueIn .6s 1.2s both}
+.cue i{width:2px;height:34px;background:linear-gradient(var(--lime),transparent);transform-origin:50% 0;animation:cue 1.8s var(--eo) infinite}
+@keyframes cue{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes cueIn{from{opacity:0}}
+
+/* ---------- bande d'état ---------- */
+
+/* ---------- la tournée (scène épinglée) ---------- */
+.run{position:relative;height:440vh}
+.rstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.rtext{position:absolute;left:max(24px,calc((100vw - 1280px)/2));top:50%;transform:translateY(-50%);width:min(460px,36vw);z-index:7}
+.rhead{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.rcount{font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--mute)}
+.rcount b{color:var(--lime);font-weight:600}
+.rtitles{position:relative;height:calc(var(--rt) * 1.8)}
+.rtitles h3{position:absolute;left:0;top:0;font-size:var(--rt);color:var(--lime);visibility:hidden}
+.rtitles .cur{position:absolute;left:0;top:0;width:.14em;height:1.8em;font-size:var(--rt);background:var(--lime);opacity:0;pointer-events:none}
+.rdescs{position:relative;height:110px;margin-top:18px}
+.rdescs p{position:absolute;left:0;top:0;margin:0;font-size:18px;color:rgba(238,243,230,.8);visibility:hidden}
+.rprog{display:flex;gap:6px;margin-top:22px}
+.rprog i{flex:1;height:4px;background:var(--line);position:relative;overflow:hidden}
+.rprog i b{position:absolute;inset:0;background:var(--lime);transform:scaleX(0);transform-origin:0 50%}
+.rscene{position:absolute;left:40%;right:0;top:0;bottom:0;z-index:2}
+.rcart{position:absolute;left:52%;top:56%;height:58%;aspect-ratio:409/462;z-index:2;transform-origin:50% 100%}
+.rcart .face{position:absolute;inset:0;transform-origin:50% 100%}
+.rcart .face img{position:absolute;inset:0;height:100%;width:100%;opacity:0}
+.rcart .face img.on{opacity:1}
+.drops{position:absolute;inset:0;z-index:3;pointer-events:none}
+.drops img{position:absolute;left:0;top:0;height:auto;opacity:0;filter:drop-shadow(0 0 10px rgba(198,244,50,.35))}
+.feecount{position:absolute;left:52%;top:9%;font:400 clamp(40px,4.6vw,72px)/1 var(--display);color:var(--lime);white-space:nowrap;opacity:0;z-index:4;text-align:center}
+.feecount{text-shadow:0 0 18px #020402,0 0 6px #020402}
+.feecount small{display:block;font:600 12px/1.6 var(--mono);letter-spacing:.14em;color:rgba(238,243,230,.78)}
+.items{position:absolute;inset:0;z-index:4;pointer-events:none;--iw:clamp(96px,12%,120px)}
+.it{position:absolute;margin:0 0 0 calc(var(--iw) / -2);width:var(--iw);opacity:0;padding:8px}
+.it img{width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(198,244,50,.25))}
+.it figcaption{margin-top:8px;padding:8px 10px 9px;background:rgba(2,4,2,.78);box-shadow:inset 0 0 0 1px rgba(238,243,230,.08)}
+.it.i1{left:10%;top:8%} .it.i2{left:10%;top:38%} .it.i3{left:10%;top:68%}
+@media (min-width:901px){
+  /* sur ordinateur : l'image à gauche, le nom et le score à droite, sur une ligne */
+  .it{display:grid;grid-template-columns:var(--iw) 130px;gap:12px;align-items:center;width:calc(var(--iw) + 142px)}
+  .it figcaption{margin-top:0}
+  .it .lock{right:auto;left:calc(var(--iw) - 46px);top:-16px;width:max-content;justify-self:start}
+}
+.it h4{margin:0 0 8px;font:600 15px/1.25 var(--sans)}
+.it .bar{height:5px;background:var(--line);overflow:hidden}
+.it .bar i{display:block;height:100%;background:var(--lime);transform:scaleX(0);transform-origin:0 50%}
+.it span{display:block;margin-top:8px;font:500 12px/1 var(--mono);color:rgba(238,243,230,.75)}
+.it .lock{position:absolute;right:-6px;top:-8px;z-index:1;font:600 12px/1 var(--mono);letter-spacing:.1em;color:var(--bg);background:var(--lime);padding:5px 6px;opacity:0}
+.reticle{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0}
+.reticle i{position:absolute;width:22px;height:22px;border:3px solid var(--lime)}
+.reticle i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.reticle i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.reticle i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.reticle i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.receipt{position:absolute;left:4%;top:38%;width:min(360px,40%);z-index:4}
+.receipt .paper{position:relative;padding:22px 22px 30px;color:var(--ink);font:500 14px/1.75 var(--mono);clip-path:inset(0 0 100% 0);
+  background:linear-gradient(180deg,rgba(20,30,18,.9),rgba(6,10,6,.94));-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:inset 0 0 0 1px rgba(198,244,50,.22),0 30px 60px rgba(0,0,0,.6);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle at 50% 100%,#0000 5px,#000 5.5px) bottom/14px 8px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle at 50% 100%,#0000 5px,#000 5.5px) bottom/14px 8px repeat-x}
+.receipt .paper::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(var(--lime),var(--lime)) 0 0/14px 2px,linear-gradient(var(--lime),var(--lime)) 0 0/2px 14px,
+  linear-gradient(var(--lime),var(--lime)) 100% 0/14px 2px,linear-gradient(var(--lime),var(--lime)) 100% 0/2px 14px;background-repeat:no-repeat}
+.receipt .rh{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px dashed rgba(198,244,50,.28);font-weight:600;letter-spacing:.1em;color:var(--lime)}
+.receipt .rh img{width:20px;height:20px}
+.receipt .rh b{margin-left:auto;color:var(--ink);font-weight:600}
+.receipt .ln{display:flex;justify-content:space-between;gap:14px;opacity:0}
+.receipt .ln span{color:rgba(238,243,230,.72)}
+.receipt .ln b{font-weight:600}
+.receipt .tot{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(198,244,50,.28);font-size:17px}
+.receipt .tot span{color:var(--ink)} .receipt .tot b{color:var(--lime)}
+.receipt .tx{margin-top:6px;font-size:13px} .receipt .tx b{color:var(--lime);font-weight:500}
+.receipt .seal{position:absolute;left:-34px;top:-38px;width:96px;height:96px;display:grid;place-content:center;text-align:center;border-radius:50%;
+  border:3px solid var(--lime);outline:1px dashed rgba(198,244,50,.5);outline-offset:-10px;background:rgba(2,4,2,.88);color:var(--lime);
+  box-shadow:0 0 30px rgba(198,244,50,.28);transform:rotate(-12deg);opacity:0;z-index:2}
+.receipt .seal b{font:400 28px/1 var(--display);letter-spacing:.04em}
+.receipt .seal small{font:600 9px/1.4 var(--mono);letter-spacing:.14em}
+.route{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.route path{fill:none;stroke:var(--lime);stroke-width:2.5;stroke-linecap:round}
+.stops{position:absolute;inset:0;z-index:4;pointer-events:none}
+.stops span{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid var(--lime2);background:var(--bg);opacity:0;transition:background-color .3s ease,border-color .3s ease}
+.stops span::after{content:attr(data-l);position:absolute;left:50%;bottom:calc(100% + 58px);padding:5px 7px;background:rgba(2,4,2,.82);transform:translateX(-50%);font:600 12px/1 var(--mono);letter-spacing:.1em;color:var(--mute);white-space:nowrap;transition:color .3s ease}
+.stops span.on{border-color:var(--lime)}
+.stops span.on::after{color:var(--lime)}
+.stops span.on[data-i="0"]{background:rgba(198,244,50,.35)}
+.stops span.on[data-i="1"]{background:rgba(198,244,50,.65)}
+.stops span.on[data-i="2"]{background:var(--lime)}
+.parcel{position:absolute;left:0;top:0;width:84px;height:auto;margin:-48px 0 0 -42px;z-index:6;opacity:0;filter:drop-shadow(0 0 16px rgba(198,244,50,.45))}
+.stamp{position:absolute;left:9%;top:44%;z-index:7;padding:12px 18px;border:4px solid var(--lime);color:var(--lime);background:rgba(2,4,2,.88);font:400 clamp(44px,5vw,80px)/1 var(--display);letter-spacing:.04em;transform:rotate(-8deg);opacity:0}
+
+/* ---------- sections ---------- */
+section{position:relative}
+.sec{padding:140px 0}
+#list,#mission{padding-bottom:80px}
+/* le fil en direct : le ticket sort d'une fente */
+.feed{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start;margin-top:60px}
+.slot{height:3px;background:var(--lime);box-shadow:0 0 18px var(--lime);margin:0 -10px;position:relative;z-index:1}
+.ticket{position:relative;padding:28px;background:linear-gradient(180deg,rgba(20,30,18,.7),rgba(6,10,6,.9));box-shadow:inset 0 0 0 1px rgba(198,244,50,.18)}
+.ticket::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--lime),var(--lime)) 0 100%/14px 2px,linear-gradient(var(--lime),var(--lime)) 0 100%/2px 14px,linear-gradient(var(--lime),var(--lime)) 100% 100%/14px 2px,linear-gradient(var(--lime),var(--lime)) 100% 100%/2px 14px;background-repeat:no-repeat}
+.ticket .tag{margin-bottom:20px}
+.ticket h3{font-size:40px;line-height:.95}
+.ticket .meta{display:grid;grid-template-columns:auto 1fr;gap:10px 24px;margin:22px 0 24px;font:500 14px/1.4 var(--mono)}
+.ticket .meta dt{color:var(--mute)} .ticket .meta dd{margin:0;text-align:right}
+/* le suivi du colis : une ligne qui s'allume d'étape en étape, l'étape en cours vise avec les coins de l'agent */
+.track{list-style:none;margin:0;padding:6px 0 0}
+.track li{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:0 0 22px 38px}
+.track li:last-child{padding-bottom:0}
+.track li::before{content:"";position:absolute;left:3px;top:6px;width:10px;height:10px;transform:rotate(45deg);border:2px solid rgba(238,243,230,.28);background:var(--bg)}
+.track li::after{content:"";position:absolute;left:9px;top:22px;bottom:2px;width:2px;background:repeating-linear-gradient(rgba(238,243,230,.18) 0 4px,transparent 4px 9px)}
+.track li:last-child::after{display:none}
+.track li.done::before{border-color:var(--lime);background:var(--lime);box-shadow:0 0 12px rgba(198,244,50,.5)}
+.track li.done::after{background:var(--lime);box-shadow:0 0 8px rgba(198,244,50,.4)}
+.track li.now::before{border-color:var(--lime);background:var(--bg);box-shadow:0 0 0 5px rgba(198,244,50,.14);animation:trk 1.8s ease-in-out infinite}
+@keyframes trk{50%{box-shadow:0 0 0 9px rgba(198,244,50,.05)}}
+.track b{font:600 16px/1.3 var(--sans);color:var(--ink)}
+.track li:not(.done):not(.now) b{color:var(--mute)}
+.track span{grid-column:1;display:flex;align-items:center;gap:8px;font:500 13px/1.4 var(--mono);color:rgba(238,243,230,.62)}
+.track li.now span{color:var(--lime)}
+.track span img{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(198,244,50,.5))}
+.track time{grid-column:2;grid-row:1/span 2;align-self:center;font:500 13px/1 var(--mono);color:var(--mute)}
+.track li.done time,.track li.now time{color:var(--ink)}
+.feedtxt p{margin:0 0 22px;font-size:18px;color:rgba(238,243,230,.82)}
+.feedtxt dl{margin:0;display:grid;gap:16px}
+.feedtxt dt{font:600 15px/1.3 var(--sans);color:var(--lime);margin-bottom:4px}
+.feedtxt dd{margin:0;color:rgba(238,243,230,.78)}
+/* inscrire son coin : une seule bande */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:18px;margin-top:60px}
+.flow .f h3{font-size:clamp(30px,3vw,44px)}
+.flow .f p{margin:10px 0 0;font-size:15px;color:rgba(238,243,230,.72)}
+.flow .arrow{display:block;width:clamp(40px,6vw,96px);height:2px;background:var(--lime);transform-origin:0 50%;position:relative}
+.flow .arrow::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:9px solid var(--lime);border-right:0}
+.listcta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.listcta span{font-size:15px;color:var(--mute)}
+/* mission */
+.mission{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:1}
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:var(--lime);animation:fall linear infinite;animation-play-state:paused}
+.snow.on i{animation-play-state:running}
+@keyframes fall{to{transform:translate3d(var(--dx,0),var(--fall,1400px),0)}}
+.gifts{aspect-ratio:1;display:grid;place-items:center;position:relative}
+.gifts img{width:78%;height:auto;position:relative}
+/* frais : une barre qui se partage */
+.split{margin-top:64px}
+.split .nums{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.split .nums b{display:block;font:400 clamp(88px,12vw,180px)/.82 var(--display)}
+.split .n99{color:var(--lime)}
+.split .n1{color:var(--ink);text-align:right}
+.split .nums .d{display:block;margin-top:12px;font-size:15px;color:rgba(238,243,230,.75);max-width:340px}
+.split .n1 .d{margin-left:auto}
+.split .bar{display:flex;gap:4px;height:16px;margin-top:28px}
+.split .bar i{display:block;height:100%;transform-origin:0 50%}
+.split .bar .a{flex:99;background:var(--lime)}
+.split .bar .b{flex:1;min-width:10px;background:var(--ink);transform-origin:100% 50%}
+.split .who{margin:0 0 18px;font-size:15px;color:var(--mute)}
+.split2{margin-top:72px}
+.split2 .bar{height:10px;margin-top:0}
+.split .bar .a2{flex:70;background:var(--lime);opacity:.65}
+.split .bar .b2{flex:30;background:var(--ink);opacity:.5;transform-origin:100% 50%}
+.split2 .legend{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-size:15px;color:rgba(238,243,230,.78)}
+.split2 .legend b{font-family:var(--display);font-weight:400;font-size:28px;color:var(--ink);margin-right:6px}
+/* faq */
+.faq{max-width:860px;margin-top:50px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:24px 0;font:400 28px/1.05 var(--display);text-transform:uppercase}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--lime);transition:transform .3s var(--eo)}
+details[open] summary::after{transform:rotate(45deg)}
+details[open] p{animation:fadeUp .45s var(--eo)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+details p{margin:0 0 24px;color:rgba(238,243,230,.78);max-width:680px}
+.endcta{display:flex;gap:12px;margin-top:50px;flex-wrap:wrap}
+.coinsrow{margin-top:40px}
+.cr{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cr a{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;text-decoration:none;font:600 13px/1 var(--mono);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s ease}
+.cr img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#111}
+@media (hover:hover) and (pointer:fine){.cr a:hover{box-shadow:inset 0 0 0 1px var(--lime)}}
+.livelist{margin-top:56px}
+.lo{display:grid;gap:10px;margin-top:16px}
+.lo a{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s ease}
+.lo img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#111}
+.lo b{font:600 15px/1.3 var(--sans)}
+.lo small{display:block;font:500 12px/1.5 var(--mono);color:var(--mute)}
+.lo em{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--bg);background:var(--lime);padding:7px 8px}
+@media (hover:hover) and (pointer:fine){.lo a:hover{box-shadow:inset 0 0 0 1px var(--lime)}}
+footer{padding:60px 0 50px;border-top:1px solid var(--line);font:500 12px/1.7 var(--mono);color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.mbar{display:none}
+
+@media (max-width:900px){
+  .hero .cta .btn,.endcta .btn{flex:1 1 100%;justify-content:space-between}
+  .hero .cta .btn.ghost,.endcta .btn.ghost{justify-content:flex-start}
+  :root{--h2:clamp(44px,12.5vw,72px);--rt:clamp(44px,12vw,64px)}
+  .nav{padding:12px 16px}
+  .nav nav,.nav .btn{display:none}
+  .hero{flex-direction:column;align-items:stretch;padding:84px 0 20px;min-height:auto}
+  .hero .wrap{order:1}
+  .pill{margin-bottom:18px}
+  .hero h1{font-size:clamp(54px,16.5vw,96px)}
+  .hero .sub{margin-top:20px;font-size:16px}
+  .hero .cta{margin-top:22px}
+  .hero .cta .btn{padding:15px 16px;font-size:12px}
+  .hspot{order:2;position:relative;right:auto;bottom:auto;height:34svh;width:auto;margin:22px auto 0}
+  .rtext::before{content:"";position:absolute;inset:-28px -20px;z-index:-1;background:radial-gradient(closest-side,rgba(2,4,2,.9),rgba(2,4,2,.55) 70%,transparent)}
+  .aisle{object-position:70% 46%;transform-origin:70% 46%}
+  .cartwrap img{height:100%;right:auto;left:50%;transform:translate(-50%,-50%)}
+  .cue{display:none}
+  .run{height:420vh}
+  .rtext{left:20px;right:20px;width:auto;top:74px;transform:none}
+  .rhead{margin-bottom:14px}
+  .rdescs{height:72px;margin-top:10px} .rdescs p{font-size:15px;line-height:1.5}
+  .rprog{margin-top:6px}
+  .rscene{left:0;top:44%;bottom:0}
+  .rcart{left:50%;top:58%;height:64%}
+  .feecount{top:2%}
+  .items{--iw:27vw}
+  .it{padding:4px} .it h4{font-size:12px;margin-bottom:6px} .it span{font-size:12px} .it .lock{display:none}
+  .it.i1{left:16%;top:16%} .it.i2{left:50%;top:0} .it.i3{left:84%;top:16%}
+  .receipt{left:3%;top:8%;width:68%}
+  .receipt .paper{font-size:12px;padding:12px 12px 20px}
+  .receipt .seal{left:auto;right:-14px;top:-24px;width:70px;height:70px}
+  .receipt .seal b{font-size:20px}
+  .parcel{width:56px;margin:-32px 0 0 -28px}
+  .stops span::after{bottom:calc(100% + 40px)}
+  .stamp{left:auto;right:4%;top:6%;font-size:34px;padding:8px 12px;border-width:3px}
+  .sec{padding:96px 0}
+  .feed,.mission{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;gap:14px}
+  .flow .arrow{width:2px;height:34px;margin-left:8px;transform-origin:50% 0}
+  .flow .arrow::after{right:-5px;top:auto;bottom:-1px;border:6px solid transparent;border-top:9px solid var(--lime);border-bottom:0}
+  .split .nums .d{font-size:13px}
+  .split2 .legend{flex-direction:column;gap:6px}
+  summary{font-size:22px}
+  footer{padding-bottom:110px}
+  .mbar{display:flex;gap:8px;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;transform:translateY(140%);transition:transform .45s var(--eo)}
+  .mbar.on{transform:none}
+  .mbar .btn{flex:1;justify-content:space-between;min-height:48px;padding:4px 4px 4px 14px;font-size:12px;gap:8px}
+  .mbar .btn::after{width:36px;height:36px}
+  .mbar .btn.ghost{justify-content:center;padding:4px 10px}
+  .mbar .ghost{background:rgba(2,4,2,.9)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><img src="img/logo-64.png" alt="">CART</a>
+  <nav aria-label="Sections"><a href="#run">The run</a><a href="#mission">Mission</a><a href="#fees">Fees</a><a href="/coins">Coins</a><a href="/orders">Receipts</a><a href="/docs">Docs</a></nav>
+  <a class="btn sm" href="/list">List your coin</a>
+</header>
+
+<div class="world" id="world" aria-hidden="true">
+  <img class="aisle" id="aisle" src="img/aisle.webp?v=2" srcset="img/aisle-960.webp?v=2 960w, img/aisle.webp?v=2 1536w" sizes="100vw" alt="" width="1536" height="1024" fetchpriority="high">
+  <div class="hcart" id="hcart"><div class="hin" id="hin"><img class="floor" id="hfloor" src="img/floor-reticle.webp" alt="" width="1364" height="379"><div class="hface" id="hface"><img src="img/turn-1.webp" alt="" width="1100" height="924" class="on"><img src="img/turn-2.webp" alt="" width="1100" height="924" fetchpriority="low" decoding="async"><img src="img/turn-3.webp" alt="" width="1100" height="924" fetchpriority="low" decoding="async"></div></div></div>
+</div>
+
+<main id="top">
+  <!-- 0 · hero -->
+  <section class="hero" id="hero">
+    <div class="hspot" id="hspot" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 aria-label="An agent that shops for real">
+        <span class="l" aria-hidden="true"><span>AN AGENT</span></span>
+        <span class="l" aria-hidden="true"><span><span class="w">THAT</span> SH<img class="ologo" src="img/logo-mark-tight.png" alt="" id="ologo">PS</span></span>
+        <span class="l" aria-hidden="true"><span>FOR REAL</span></span>
+      </h1>
+      <p class="sub">Cart turns pump.fun creator fees into real things from Amazon, every hour. Every order, receipt and parcel, live.</p>
+      <div class="cta"><a class="btn" href="#run">Watch the agent work</a><a class="btn ghost" href="/docs">How it works</a></div>
+    </div>
+  </section>
+
+
+  <!-- 2 · la tournée de l'agent (épinglée, liée au scroll) -->
+  <section class="run" id="run" aria-label="One hour of the agent's work">
+    <div class="rstage">
+      <div class="rtext">
+        <div class="rhead"><span class="tag">ONE HOUR OF WORK</span><span class="rcount"><b id="rnum">01</b> / 05</span></div>
+        <div class="rtitles" id="rtitles">
+          <h3>FEES<br><span class="w">COME IN.</span></h3>
+          <h3>THE AGENT<br><span class="w">PICKS.</span></h3>
+          <h3>PAID<br><span class="w">ON&#8209;CHAIN.</span></h3>
+          <h3><span class="w">THE PARCEL</span><br>SHIPS.</h3>
+          <h3>DELIVERED.<br><span class="w">FOR REAL.</span></h3>
+          <i class="cur" id="cur"></i>
+        </div>
+        <div class="rdescs" id="rdescs">
+          <p>Creator fees from every listed coin land in its fee wallet. The agent counts them every hour.</p>
+          <p>It proposes three items. Holders vote by signing with their wallet. The winner gets locked.</p>
+          <p>The fees are swapped to USDC and the order is paid on Solana. The receipt is public.</p>
+          <p>The parcel leaves the warehouse. Its tracking shows up live, step by step.</p>
+          <p>It arrives where the mission says. A real thing, bought with memecoin fees.</p>
+        </div>
+        <div class="rprog" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      </div>
+      <div class="rscene" id="rscene" aria-hidden="true">
+        <div class="rcart" id="rcart"><img class="floor" id="rfloor" src="img/floor-reticle.webp" alt="" width="1364" height="379"><div class="face" id="face"><img src="img/cart-neutral.webp" alt="" width="409" height="462" class="on"><img src="img/cart-money.webp" alt="" width="409" height="462"><img src="img/cart-target.webp" alt="" width="409" height="462"><img src="img/cart-paid.webp" alt="" width="409" height="462"><img src="img/cart-move.webp" alt="" width="409" height="462"><img src="img/cart-happy.webp" alt="" width="409" height="462"></div></div>
+        <div class="drops" id="drops"></div>
+        <div class="feecount" id="feecount">+$<span id="feeval">0.00</span><small>CREATOR FEES · THIS HOUR</small></div>
+        <div class="items" id="items">
+          <figure class="it i1"><img src="img/vote-bear.webp" alt=""><figcaption><h4>Plush teddy bear</h4><div class="bar"><i></i></div><span>31%</span></figcaption></figure>
+          <figure class="it i2"><b class="lock">LOCKED</b><img src="img/vote-bricks.webp" alt=""><figcaption><h4>Building bricks box</h4><div class="bar"><i></i></div><span>54%</span></figcaption></figure>
+          <figure class="it i3"><img src="img/vote-art.webp" alt=""><figcaption><h4>Kids' art set</h4><div class="bar"><i></i></div><span>15%</span></figcaption></figure>
+        </div>
+        <div class="reticle" id="reticle"><i></i><i></i><i></i><i></i></div>
+        <div class="receipt" id="receipt">
+          <div class="paper">
+            <div class="rh"><img src="img/logo-mark-tight.png" alt="" width="40" height="40"><span>CART · RECEIPT</span><b>#0001</b></div>
+            <div class="ln"><span>LEGO Classic brick box</span><b>$21.42</b></div>
+            <div class="ln"><span>Shipping</span><b>$0.00</b></div>
+            <div class="ln"><span>Paid in</span><b>USDC · Solana</b></div>
+            <div class="ln tot"><span>Total</span><b>$21.42</b></div>
+            <div class="ln tx"><span>tx 5Kq…9fXe</span><b>Solscan ↗</b></div>
+          </div>
+          <div class="seal paid"><b>PAID</b><small>ON-CHAIN</small></div>
+        </div>
+        <svg class="route" id="route"><path id="rghost"/></svg>
+        <div class="stops" id="stops"><span data-i="0" data-at=".33" data-l="PACKED"></span><span data-i="1" data-at=".66" data-l="IN TRANSIT"></span><span data-i="2" data-at="1" data-l="OUT FOR DELIVERY"></span></div>
+        <img class="parcel" id="parcel" src="img/parcel.webp" alt="">
+        <div class="stamp" id="stamp">DELIVERED</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · le fil en direct -->
+  <section class="sec" id="live">
+    <div class="wrap">
+      <h2 aria-label="Every order, out loud."><span class="ln"><span>EVERY ORDER.</span></span> <span class="ln"><span class="w">OUT LOUD.</span></span></h2>
+      <div class="feed">
+        <div>
+          <div class="slot" aria-hidden="true"></div>
+          <article class="ticket" id="ticket">
+            <span class="tag">EVERY ORDER, IN PUBLIC</span>
+            <h3>LEGO Classic brick box</h3>
+            <dl class="meta"><dt>Coin</dt><dd>$CART</dd><dt>Price</dt><dd>$21.42</dd><dt>Paid in</dt><dd>USDC on Solana</dd><dt>Order</dt><dd>#0001</dd></dl>
+            <ol class="track">
+              <li class="done"><b>Ordered</b><span>Voted by holders</span><time>14:00</time></li>
+              <li class="done"><b>Paid on-chain</b><span>USDC · receipt public</span><time>14:02</time></li>
+              <li class="now"><b>Shipped</b><span><img src="img/parcel.webp" alt="" width="40" height="40">In transit · tracking live</span><time>14:06</time></li>
+              <li><b>Delivered</b><span>Where the mission says</span><time>—</time></li>
+            </ol>
+          </article>
+        </div>
+        <div class="feedtxt rv">
+          <p>Every purchase shows up here as it happens, with its proof.</p>
+          <dl>
+            <div><dt>What</dt><dd>The item, the coin that paid for it, the price.</dd></div>
+            <div><dt>Paid</dt><dd>The on-chain payment, with its Solscan receipt.</dd></div>
+            <div><dt>Tracked</dt><dd>The parcel's tracking, until it says delivered.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="livelist" id="livelist" hidden>
+        <span class="tag">LATEST REAL ORDERS</span>
+        <div class="lo" id="liveorders"></div>
+        <a class="btn ghost sm" href="/orders" style="margin-top:18px">Every receipt</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · inscrire son coin -->
+  <section class="sec" id="list">
+    <div class="wrap">
+      <h2 aria-label="List your coin."><span class="ln"><span>LIST</span></span> <span class="ln"><span class="w">YOUR COIN.</span></span></h2>
+      <div class="flow" id="flow">
+        <div class="f"><h3>Paste your CA</h3><p>Any pump.fun coin. Pick a mission: a toy drive, books, a food bank.</p></div>
+        <i class="arrow" aria-hidden="true"></i>
+        <div class="f"><h3>Route your fees</h3><p>Add Cart's fee wallet to your creator fee split on pump.fun.</p></div>
+        <i class="arrow" aria-hidden="true"></i>
+        <div class="f"><h3>The agent shops</h3><p>Every hour it buys what your holders vote for, and posts the receipt.</p></div>
+      </div>
+      <div class="listcta rv"><a class="btn" href="/list">List your coin</a><a class="btn ghost" href="/docs#listing">How it works</a></div>
+      <div class="coinsrow" id="coinsrow" hidden><span class="tag">LISTED COINS</span><div class="cr" id="coinlist"></div><a class="btn ghost sm" href="/coins" style="margin-top:18px">Every coin</a></div>
+    </div>
+  </section>
+
+  <!-- 5 · mission de Noël -->
+  <section class="sec" id="mission">
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <div class="wrap mission">
+      <div>
+        <h2 aria-label="Toys for Christmas."><span class="ln"><span>TOYS FOR</span></span> <span class="ln"><span class="w">CHRISTMAS.</span></span></h2>
+        <p class="lead rv">70% of the $CART creator fees buy toys for the kids of a children's hospital in Columbus, Ohio, shipped straight to the hospital. Every box shows up in the receipts, until December 24.</p>
+      </div>
+      <div class="gifts" aria-hidden="true"><img src="img/cart-noel.webp" alt="" id="gift" width="696" height="900"></div>
+    </div>
+  </section>
+
+  <!-- 6 · frais -->
+  <section class="sec" id="fees">
+    <div class="wrap">
+      <h2 aria-label="Where each dollar goes."><span class="ln"><span>WHERE EACH</span></span> <span class="ln"><span class="w">DOLLAR GOES.</span></span></h2>
+      <div class="split" id="split">
+        <p class="who">Every listed coin</p>
+        <div class="nums">
+          <div class="n99"><b><span id="n99">99</span>%</b><span class="d">is spent on the items its holders vote for.</span></div>
+          <div class="n1"><b><span id="n1">1</span>%</b><span class="d">to Cart: swaps, orders, servers.</span></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+      </div>
+      <div class="split split2" id="split2">
+        <p class="who">$CART, the first coin</p>
+        <div class="bar" aria-hidden="true"><i class="a2"></i><i class="b2"></i></div>
+        <div class="legend"><span><b>70%</b> toys for a children's hospital</span><span><b>30%</b> to the project</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · questions -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <h2 aria-label="Before you list."><span class="ln"><span>BEFORE</span></span> <span class="ln"><span class="w">YOU LIST.</span></span></h2>
+      <div class="faq" id="faqlist">
+        <details><summary>How do I list my coin?</summary><p>Paste your coin's CA, pick a mission, then add Cart's fee wallet to your creator fee split on pump.fun. From the next hour, the agent shops with your fees and posts every receipt in the live feed.</p></details>
+        <details><summary>Is the agent real?</summary><p>Yes. It picks, pays and tracks every order itself, and every step is public: the payment on Solscan, the order number, the parcel's tracking.</p></details>
+        <details><summary>How does it pay Amazon?</summary><p>Through SP3ND, which pays Amazon orders in USDC on Solana. The agent swaps the fees it receives to USDC with Jupiter, then pays the order on-chain.</p></details>
+        <details><summary>Where do the parcels go?</summary><p>To the address of each mission: a toy drive, a food bank, a library. Never to random people or companies that didn't ask for it.</p></details>
+        <details><summary>What is $CART?</summary><p>The coin of Cart's own mission, launched on pump.fun. 70% of its creator fees buy toys for a children's hospital, 30% go to the project. It is a memecoin: no promise of value, no yield.</p></details>
+        <details><summary>Can a dev change the split later?</summary><p>No. pump.fun lets a dev set the creator fee split once, then it's locked for good, for everyone, us included. That's why the coin page shows the split read straight from the chain.</p></details>
+      </div>
+      <div class="endcta"><a class="btn" href="#run">Watch the agent work</a><a class="btn ghost" href="#live">See the live feed</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" style="font-size:20px"><img src="img/logo-64.png" alt="" style="width:26px;height:26px">CART</a>
+    <span><a href="/coins" style="color:var(--lime)">Coins</a> · <a href="/orders" style="color:var(--lime)">Receipts</a> · <a href="/docs" style="color:var(--lime)">How Cart works</a> · Not affiliated with Amazon, SP3ND or pump.fun. Memecoins are risky. Nothing here is financial advice.</span>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar"><a class="btn" href="#run">Watch the agent</a><a class="btn ghost" href="/list">List your coin</a></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/site.js?v=14"></script>
+<script src="js/live.js?v=2" defer></script>
+</body>
+</html>

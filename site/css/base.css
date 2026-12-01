@@ -1,0 +1,63 @@
+/* Styles communs des pages Cart (extraits de index.html : variables, base, nav, boutons, pied de page) */
+:root{
+  --bg:#020402; --ink:#EEF3E6; --mute:#8B9487; --lime:#C6F432; --lime2:rgba(198,244,50,.55); --lime3:rgba(198,244,50,.16);
+  --line:rgba(238,243,230,.12);
+  --eo:cubic-bezier(.23,1,.32,1);
+  --display:'Anton',Impact,sans-serif; --sans:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --h2:clamp(48px,7vw,112px); --rt:clamp(56px,6.4vw,104px);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{width:min(1280px,calc(100% - 48px));margin:0 auto}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;margin:0;letter-spacing:.005em;line-height:.9}
+h2{font-size:var(--h2);color:var(--lime)}
+h2 .ln{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+h2 .ln>span{display:inline-block}
+.w{color:var(--ink)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.tag{display:inline-block;font:600 12px/1 var(--mono);letter-spacing:.12em;padding:8px 10px;background:var(--lime3);color:var(--lime)}
+.lead{max-width:600px;margin:28px 0 0;font-size:18px;color:rgba(238,243,230,.8)}
+
+/* états de départ (posés seulement si le JS tourne : pas de flash) */
+
+
+
+
+/* ---------- navigation ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;transition:transform .45s var(--eo),background-color .3s ease}
+.nav.solid{background:rgba(2,4,2,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav.hide{transform:translateY(-100%)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 26px/1 var(--display);letter-spacing:.02em}
+.brand img{width:34px;height:34px}
+.nav nav{display:flex;gap:2px}
+.nav nav a{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:15px 12px;color:var(--mute);transition:color .2s ease}
+@media (hover:hover){.nav nav a:hover{color:var(--ink)}}
+/* boutons : plein citron à coins coupés + flèche dans un carré noir ; fantôme = coins de visée du logo */
+.btn{--cut:10px;position:relative;display:inline-flex;align-items:center;gap:16px;min-height:52px;padding:6px 6px 6px 22px;font:600 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--bg);background:var(--lime);border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));transition:transform .16s var(--eo),background-color .2s ease}
+.btn{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C6F432' stroke-width='2'%3E%3Cpath d='M2 8h11M8.5 3l5 5-5 5'/%3E%3C/svg%3E")}
+.hero .cta .btn{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C6F432' stroke-width='2'%3E%3Cpath d='M8 2v11M3 8.5l5 5 5-5'/%3E%3C/svg%3E")}
+.btn::after{content:"";flex:none;width:40px;height:40px;background:var(--bg) var(--arrow) center/16px no-repeat;transition:background-position .25s var(--eo)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--ink)}
+.btn.ghost{padding:6px 22px;color:var(--ink);background:
+  linear-gradient(var(--lime),var(--lime)) 0 0/12px 2px,linear-gradient(var(--lime),var(--lime)) 0 0/2px 12px,
+  linear-gradient(var(--lime),var(--lime)) 100% 0/12px 2px,linear-gradient(var(--lime),var(--lime)) 100% 0/2px 12px,
+  linear-gradient(var(--lime),var(--lime)) 0 100%/12px 2px,linear-gradient(var(--lime),var(--lime)) 0 100%/2px 12px,
+  linear-gradient(var(--lime),var(--lime)) 100% 100%/12px 2px,linear-gradient(var(--lime),var(--lime)) 100% 100%/2px 12px,
+  rgba(198,244,50,.05);background-repeat:no-repeat;clip-path:none;transition:transform .16s var(--eo),background-size .3s var(--eo),color .2s ease}
+.btn.ghost::after{display:none}
+.btn.ghost:focus-visible{outline:2px solid var(--lime);outline-offset:3px;box-shadow:none}
+.btn.sm{--cut:8px;min-height:44px;gap:12px;padding:4px 4px 4px 16px;font-size:12px}
+.btn.sm::after{width:34px;height:34px;background-size:14px}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background-color:#D4FF4A}
+  .btn:hover::after{background-position:calc(50% + 3px) center}
+  .hero .cta .btn:hover::after{background-position:center calc(50% + 3px)}
+  .btn.ghost:hover{color:var(--lime);background-color:transparent;background-size:20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px,auto}
+}
+
+footer{padding:60px 0 50px;border-top:1px solid var(--line);font:500 12px/1.7 var(--mono);color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}

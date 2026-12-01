@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coins — Cart</title>
+<meta name="description" content="Every pump.fun coin whose creator fees reach Cart, with what each one bought.">
+<link rel="icon" href="/img/favicon.png">
+<meta name="theme-color" content="#020402">
+<meta property="og:title" content="Cart — coins that shop">
+<meta property="og:description" content="Every coin whose creator fees reach Cart, and what each one bought.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=1">
+<link rel="stylesheet" href="/css/pages.css?v=12">
+</head>
+<body>
+<header class="nav solid">
+  <a class="brand" href="/"><img src="/img/logo-64.png" alt="">CART</a>
+  <nav aria-label="Sections"><a href="/#run">The run</a><a href="/coins" aria-current="page">Coins</a><a href="/orders">Receipts</a><a href="/docs">Docs</a></nav>
+  <a class="btn sm" href="/list">List your coin</a>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <h1>COINS <span class="w">THAT SHOP.</span></h1>
+    <p class="intro" data-r>Every coin whose creator fees reach Cart. Open one to see its fee wallet, this hour's vote and everything it bought.</p>
+    <div class="agentbar hud on" id="agentbar" aria-live="polite" data-r><span class="dot"></span><span class="astate">Reading the agent's status…</span></div>
+
+    <div class="rbar" id="cbar" data-r hidden>
+      <label class="find"><span class="sr">Find a coin</span><input id="q" type="search" placeholder="Name, ticker or CA" autocomplete="off" spellcheck="false"></label>
+      <div class="chips" role="group" aria-label="Sort">
+        <button class="chip on" type="button" data-k="new">Newest</button>
+        <button class="chip" type="button" data-k="orders">Most orders</button>
+        <button class="chip" type="button" data-k="spent">Most spent</button>
+      </div>
+    </div>
+
+    <p class="sr" id="said" aria-live="polite"></p>
+    <div id="dir" class="dir"><p class="note">Reading the directory…</p></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" style="font-size:20px"><img src="/img/logo-64.png" alt="" style="width:26px;height:26px">CART</a>
+    <span><a href="/coins">Coins</a> · <a href="/orders">Receipts</a> · <a href="/docs">How Cart works</a> · Not affiliated with Amazon, SP3ND or pump.fun. Memecoins are risky. Nothing here is financial advice.</span>
+  </div>
+</footer>
+<script src="/js/reveal.js?v=2"></script>
+<script src="/js/status.js?v=3" defer></script>
+<script src="/js/coins.js?v=2" defer></script>
+</body>
+</html>

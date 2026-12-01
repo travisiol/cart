@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List your coin — Cart</title>
+<meta name="description" content="Paste your CA, pick a mission, route your creator fees. Every hour, the agent turns them into real things, with public receipts.">
+<link rel="icon" href="/img/favicon.png">
+<meta name="theme-color" content="#020402">
+<meta property="og:title" content="List your coin — Cart">
+<meta property="og:description" content="Your coin's creator fees, turned into real things every hour. Every receipt public.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=1">
+<link rel="stylesheet" href="/css/pages.css?v=12">
+</head>
+<body>
+<header class="nav solid">
+  <a class="brand" href="/"><img src="/img/logo-64.png" alt="">CART</a>
+  <nav aria-label="Sections"><a href="/#run">The run</a><a href="/coins">Coins</a><a href="/orders">Receipts</a><a href="/docs">Docs</a></nav>
+  <a class="btn sm ghost" href="/#run">Watch the agent</a>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <h1>LIST <span class="w">YOUR COIN.</span></h1>
+    <p class="intro" data-r>Any pump.fun coin. Pick what its creator fees should buy. Every hour, the agent collects them, shops with them and posts the receipt.</p>
+    <div class="agentbar hud on" id="agentbar" aria-live="polite" data-r><span class="dot"></span><span class="astate">Reading the agent's status…</span></div>
+
+    <div class="listgrid">
+    <div class="steps3">
+      <section class="step" id="s1" data-r>
+        <label class="label" for="ca">Paste your coin's CA</label>
+        <div class="ca">
+          <input id="ca" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Token address, e.g. 9BB6…pump" maxlength="60">
+        </div>
+        <div class="coinline" id="coinline" aria-live="polite"></div>
+      </section>
+
+      <section class="step wait" id="s2" data-r>
+        <span class="label">Pick what its fees buy</span>
+        <div class="missions" id="missions" role="radiogroup" aria-label="Mission"></div>
+      </section>
+
+      <section class="step wait" id="s3" data-r>
+        <span class="label">Get its fee wallet</span>
+        <p class="warn">One thing to know first: <b>pump.fun lets a dev change a coin's creator fee split once; after that change, it's locked for good.</b> Decide the share you want the agent to spend before you confirm it there.</p>
+        <button class="btn" id="go" type="button" disabled>List this coin</button>
+        <p class="err" id="err" role="alert"></p>
+
+        <div class="result" id="result">
+          <div class="hud on">
+            <span class="label">This coin's fee wallet</span>
+            <div class="addr"><code id="fw"></code><button class="mini" id="copy" type="button">Copy</button></div>
+            <ol class="todo">
+              <li>On pump.fun, open your coin and set up its creator fee sharing. Add this wallet as a recipient, with the share you want the agent to spend.</li>
+              <li>Check the split before you confirm: pump.fun allows one change, then locks it. Nobody can change it after that, us included. The coin page shows whether it's locked, read from the chain.</li>
+              <li>Once the agent is live, it collects this wallet's share every hour and buys what holders vote for. Until then it pays for nothing.</li>
+            </ol>
+            <p class="note" style="margin-top:18px">Already set your split without Cart? It can't be changed, but you can still send SOL to this wallet by hand. The agent spends it the same way.</p>
+            <div class="row"><a class="btn" id="coinlink" href="/">Open the coin page</a></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <aside class="cartside" aria-hidden="true"><div class="face" id="face"><img class="on" src="/img/cart-neutral.webp" alt="" data-f="neutral"><img src="/img/cart-money.webp" alt="" data-f="money"><img src="/img/cart-target.webp" alt="" data-f="target"><img src="/img/cart-happy.webp" alt="" data-f="happy"></div></aside>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" style="font-size:20px"><img src="/img/logo-64.png" alt="" style="width:26px;height:26px">CART</a>
+    <span><a href="/coins">Coins</a> · <a href="/orders">Receipts</a> · <a href="/docs">How Cart works</a> · Cart keeps 1% of the fees a coin routes. Not affiliated with Amazon, SP3ND or pump.fun. Nothing here is financial advice.</span>
+  </div>
+</footer>
+<script src="/js/reveal.js?v=2"></script>
+<script src="/js/status.js?v=3" defer></script>
+<script type="module" src="/js/list.js?v=4"></script>
+</body>
+</html>

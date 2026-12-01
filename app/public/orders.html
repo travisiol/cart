@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipts — Cart</title>
+<meta name="description" content="Every order the Cart agent has paid for, for every coin, with its USDC payment on Solscan. Download the whole register as CSV.">
+<link rel="icon" href="/img/favicon.png">
+<meta name="theme-color" content="#020402">
+<meta property="og:title" content="Cart — every receipt, in public">
+<meta property="og:description" content="Every order the agent paid for, with its payment on Solscan.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=1">
+<link rel="stylesheet" href="/css/pages.css?v=12">
+</head>
+<body>
+<header class="nav solid">
+  <a class="brand" href="/"><img src="/img/logo-64.png" alt="">CART</a>
+  <nav aria-label="Sections"><a href="/#run">The run</a><a href="/coins">Coins</a><a href="/orders" aria-current="page">Receipts</a><a href="/docs">Docs</a></nav>
+  <a class="btn sm" href="/list">List your coin</a>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <h1>EVERY <span class="w">RECEIPT.</span></h1>
+    <p class="intro" data-r>Each order the agent pays, across every coin, logged the minute it's paid. Every line links to its USDC payment on Solscan. Nothing simulated ever lands here.</p>
+    <div class="agentbar hud on" id="agentbar" aria-live="polite" data-r><span class="dot"></span><span class="astate">Reading the agent's status…</span></div>
+
+    <div class="counts" id="sums" hidden></div>
+
+    <div class="rbar" data-r>
+      <div class="chips" role="group" aria-label="Filter by status">
+        <button class="chip on" type="button" data-s="">All</button>
+        <button class="chip" type="button" data-s="paid">Paid</button>
+        <button class="chip" type="button" data-s="way">On the way</button>
+        <button class="chip" type="button" data-s="delivered">Delivered</button>
+        <button class="chip" type="button" data-s="open">Waiting</button>
+      </div>
+      <div class="rtools">
+        <span class="fcoin" id="fcoin" hidden></span>
+        <a class="mini ghost" id="csv" href="/api/orders?format=csv" download>Download CSV</a>
+      </div>
+    </div>
+
+    <p class="sr" id="said" aria-live="polite"></p>
+    <div id="reg" class="reg" role="table" aria-label="Orders"><p class="note">Reading the register…</p></div>
+    <div class="row" id="morerow" hidden><button class="mini ghost" type="button" id="more">Show more</button></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" style="font-size:20px"><img src="/img/logo-64.png" alt="" style="width:26px;height:26px">CART</a>
+    <span><a href="/coins">Coins</a> · <a href="/orders">Receipts</a> · <a href="/docs">How Cart works</a> · Not affiliated with Amazon, SP3ND or pump.fun. Memecoins are risky. Nothing here is financial advice.</span>
+  </div>
+</footer>
+<script src="/js/reveal.js?v=2"></script>
+<script src="/js/status.js?v=3" defer></script>
+<script src="/js/orders.js?v=5" defer></script>
+</body>
+</html>
